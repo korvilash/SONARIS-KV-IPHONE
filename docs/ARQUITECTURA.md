@@ -1,0 +1,58 @@
+# Arquitectura y funciones
+
+## Proyecto original (referencia, sin cambios)
+
+- Cliente Electron para Windows: JavaScript sin framework ni empaquetador; módulos IIFE globales.
+- Navidrome mediante la API Subsonic (token `md5(contraseña+sal)`).
+- `listen-server/` (Python + SQLite): escuchas, estadísticas, Wrapped, Social y Ritmo. Identifica al
+  usuario por el token; el cliente nunca envía la contraseña.
+- Letras: Navidrome → LRCLIB → Netease. Una escucha cuenta al 50 % o a los 240 s.
+
+## Esta PWA
+
+El servidor no se duplica: `listen-server` no está en este repositorio. Solo hay que añadir el origen web
+a `SONARIS_LISTEN_CORS_ORIGINS`.
+
+| Reutilizado casi igual | Adaptado | Nuevo para iPhone |
+| --- | --- | --- |
+| `lyrics`, `ritmo`, `social`, `wrapped-insights`, `wrapped-admin`, `playlists-view` | `subsonic-api` (sesión por token), `login-storage`, `player`, `app`, `listen`, `listen-view`, `wrapped-stories`, `wrapped-card` (compartir nativo) | `quality`, `sleep-timer`, `media-session`, `playback-store`, `shell`, `settings-view`, `css/app.css`, `sw.js`, manifiesto |
+
+## Interfaz
+
+Barra inferior (Inicio, Descubrir, Buscar, Biblioteca, Más), mini reproductor, reproductor a pantalla
+completa con portada, letra y cola, hojas inferiores, áreas seguras y gestos: deslizar el mini
+reproductor para cambiar de canción, hacia abajo para cerrar el reproductor y desde el borde izquierdo
+para volver. En «Más»: Social, Ritmo, Estadísticas, Wrapped y Ajustes.
+
+## Reproducción
+
+- Un único `<audio>`, sin Web Audio (iOS lo suspende al bloquear).
+- Escalera de fuentes con respaldo: original o AAC y, si Safari la rechaza, la siguiente.
+- En transcodificaciones sin rangos, avanzar vuelve a pedir el audio con `timeOffset`.
+- Reintentos al fallar la red, reanudación si el flujo termina antes de tiempo, precarga con `HEAD` de la
+  siguiente transcodificación.
+- Cola y posición guardadas por servidor y usuario; tras cerrar la app se restauran en pausa.
+- Temporizador con hora límite absoluta guardada, comprobada con los eventos del audio, al volver a la
+  app y con un temporizador de apoyo. La pausa no detiene la cuenta.
+
+## Caché
+
+`sw.js` guarda solo la interfaz, siempre intentando la red primero. Nunca guarda audio, carátulas ni
+respuestas de Navidrome o Listen.
+
+## Funciones conservadas
+
+Inicio, Descubrir, álbumes, artistas, búsqueda, playlists propias y de la comunidad, favoritos, cola
+(reordenar, quitar, saltar), aleatorio y repetición, letras sincronizadas, Social, Ritmo, estadísticas,
+registro propio de escuchas, Wrapped y su administración, y ajustes.
+
+## Quitado o cambiado, y por qué
+
+| Elemento | Motivo |
+| --- | --- |
+| Volumen y silencio (también en Wrapped) | En iOS `audio.volume` es de solo lectura; se usan los botones del iPhone |
+| Atajo de la barra espaciadora | No hay teclado físico habitual |
+| Flechas de carrusel | Se desliza con el dedo |
+| Botón «Probar MP3» | La escalera de fuentes lo hace automáticamente |
+| Sección «Canción actual» | Integrada en el reproductor a pantalla completa |
+| Contraseña cifrada recordada | El navegador no ofrece el cifrado del sistema; se sustituye por un token opcional |

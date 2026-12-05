@@ -1,0 +1,30 @@
+# Pruebas
+
+Entorno usado (diciembre de 2026): `node --test`; WebKit de Playwright en Windows emulando iPhone SE,
+15 y 15 Pro Max; Navidrome **simulado** (`tools/mock-server.js`); Sonaris Listen original en local.
+**Sin iPhone físico y sin Navidrome real.** El WebKit de Windows no es Safari de iOS y no reproduce FLAC.
+
+| # | Prueba | Comprobado en simulación | Pendiente en iPhone real |
+| --- | --- | --- | --- |
+| 1 | Instalación PWA | Manifiesto, iconos y archivos (automática) | Añadir a inicio, icono, splash, áreas seguras |
+| 2 | Inicio de sesión | Sí, y restauración tras recargar | Dentro de la app instalada |
+| 3 | Conexión con Navidrome | Solo simulado | Servidor real, HTTPS y CORS |
+| 4 | FLAC en Wi-Fi | Se pide el original (`format=raw`) | Que suene y se pueda avanzar |
+| 5 | AAC con datos móviles | Se pide AAC y suena | AAC transcodificado real en Safari, duración y avance |
+| 6 | Cambio de red a mitad de canción | Lógica de redes y cambio manual (automática) | Pasar de Wi-Fi a datos y volver |
+| 7 | Pantalla bloqueada | No | Varias canciones seguidas con la pantalla apagada |
+| 8 | Usando otra app | No | Igual, y una llamada o auriculares desconectados |
+| 9 | Controles de iOS | Se publica la metadata | Carátula, play/pausa, anterior/siguiente, avance |
+| 10 | Temporizador | Sí: plazo, cancelar, fin de canción (automática y navegador) | 15 min reales |
+| 11 | Temporizador bloqueado | Solo la lógica con temporizadores suspendidos | Imprescindible |
+| 12 | Cola | Sí | Gestos y comodidad táctil |
+| 13 | Letras sincronizadas | Carga y sincronización (automática y navegador) | Desplazamiento en pantalla |
+| 14 | Social y Ritmo | Sí, dos usuarios: amistad y sala sincronizada | Ritmo con el iPhone bloqueado |
+| 15 | Escuchas y Wrapped | Escucha registrada; desbloqueo e historias (sin datos del año); lógica con datos (automática) | Audio de las historias y compartir tarjeta |
+
+También quedan por probar los gestos de deslizar y la actualización de la app instalada.
+
+## Cómo probar en tu iPhone
+Instala la app, reproduce un álbum FLAC, bloquea el teléfono y deja pasar tres canciones; cambia a AAC y
+repite; activa el temporizador de 15 minutos con la pantalla apagada; desactiva el Wi-Fi a mitad de una
+canción. Anota la versión de iOS en cada fallo.
