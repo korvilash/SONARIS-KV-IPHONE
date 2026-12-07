@@ -109,8 +109,12 @@
   function pauseForStories() {
     if (SonarisKVPlayer.isPlaybackLocked()) return false;
     if (!SonarisKVPlayer.getPlaybackState().isPlaying) return null;
+    var sleep = SonarisKVPlayer.sleepTimer;
+    var deadline = sleep ? sleep.getState().deadline : 0;
     SonarisKVPlayer.toggle();
     return function () {
+      // Si el temporizador venció durante las historias, la música no vuelve.
+      if (deadline && Date.now() >= deadline) return;
       if (!SonarisKVPlayer.getPlaybackState().isPlaying) SonarisKVPlayer.toggle();
     };
   }

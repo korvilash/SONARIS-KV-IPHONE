@@ -711,3 +711,96 @@ test('a restored queue waits for a tap and then resumes where it was', () => {
   assert.deepEqual(requestedParams(second), [{ format: 'raw' }]);
   assert.equal(second.media.state(), 'PLAYING');
 });
+
+// play() que Safari rechaza o deja sin responder.
+const rejected = (name) => ({ then() {
+  return { catch(fail) { fail(Object.assign(new Error('The operation was aborted.'), { name })); } };
+} });
+const hanging = { then() { return { catch() {} }; } };
+
+test('resuming and being interrupted does not show a playback error', () => {
+  const fixture = createPlayer();
+  fixture.play();
+  fixture.player.pause();
+  fixture.audio.play = () => rejected('AbortError');
+  fixture.player.resume();
+  assert.equal(fixture.element('playback-message').textContent, '');
+});
+
+test('a resume that never starts requests the song again from the same second', () => {
+  const fixture = createPlayer();
+  fixture.play();
+  fixture.tick(40);
+  fixture.player.pause();
+  fixture.audio.play = () => hanging;
+  fixture.player.resume();
+  const before = requestedParams(fixture).length;
+  fixture.advanceTimers(10000);
+  assert.equal(requestedParams(fixture).length, before + 1);
+  assert.equal(fixture.player.getPlaybackState().positionSeconds, 40);
+});
+
+test('an interruption from iOS is not undone by the resume check', () => {
+  const fixture = createPlayer();
+  fixture.play();
+  fixture.player.pause();
+  fixture.audio.play = () => rejected('AbortError');
+  fixture.player.resume();
+  const before = requestedParams(fixture).length;
+  fixture.advanceTimers(10000);
+  assert.equal(requestedParams(fixture).length, before);
+});
+
+test('pausing cancels the pending resume check', () => {
+  const fixture = createPlayer();
+  fixture.play();
+  fixture.player.pause();
+  fixture.audio.play = () => hanging;
+  fixture.player.resume();
+  fixture.player.pause();
+  const before = requestedParams(fixture).length;
+  fixture.advanceTimers(10000);
+  assert.equal(requestedParams(fixture).length, before);
+});
+
+test('the sleep timer also stops a song that is reconnecting', () => {
+  const fixture = createPlayer();
+  fixture.play();
+  fixture.player.sleepTimer.start(1);
+  fixture.media.fail(2);
+  fixture.audio.pause();
+  fixture.advanceClock(61000);
+  const before = requestedParams(fixture).length;
+  fixture.advanceTimers(1000);
+  assert.equal(requestedParams(fixture).length, before);
+  assert.equal(fixture.media.state(), 'PAUSED');
+});
+
+test('a long transcoded song survives more than three separate network cuts', () => {
+  const fixture = createPlayer();
+  fixture.context.SonarisQuality.update({ mode: 'aac' });
+  fixture.player.playQueue([
+    { id: 'long', title: 'Long', duration: 5400, suffix: 'opus' }, { id: 'b', title: 'B', duration: 300 }
+  ], fixture.api, 0);
+  fixture.audio.duration = 100;
+  for (let cut = 0; cut < 5; cut += 1) {
+    fixture.tick(1);
+    fixture.tick(60);
+    fixture.media.end();
+  }
+  assert.equal(fixture.player.getCurrentTrack().id, 'long');
+});
+
+test('a wrong Opus duration from Safari is replaced by the one from Navidrome', () => {
+  const fixture = createPlayer();
+  fixture.playTrack({ id: 'long', title: 'Long', duration: 5400, suffix: 'opus' });
+  assert.equal(fixture.player.getPlaybackState().durationSeconds, 5400);
+});
+
+test('an Opus file never falls back to a FLAC transcode', () => {
+  const fixture = createPlayer();
+  fixture.audio.canPlayType = () => 'probably';
+  fixture.playTrack({ id: 'o', title: 'O', duration: 5400, suffix: 'opus' });
+  fixture.media.fail(3);
+  assert.deepEqual(requestedParams(fixture), [{ format: 'raw' }, { format: 'aac', maxBitRate: 256 }]);
+});

@@ -22,6 +22,12 @@ Entorno usado (diciembre de 2026): `node --test`; WebKit de Playwright en Window
 | 14 | Social y Ritmo | Sí, dos usuarios: amistad y sala sincronizada | Ritmo con el iPhone bloqueado |
 | 15 | Escuchas y Wrapped | Escucha registrada; desbloqueo e historias (sin datos del año); lógica con datos (automática) | Audio de las historias y compartir tarjeta |
 
+## Opus largo (más de una hora)
+Fallo visto en un iPhone: «No se pudo reproducir: The operation was aborted». La corrección solo está
+probada de forma automática. Por probar en el iPhone: reproducir ese Opus, pausar 30 minutos y reanudar;
+avanzar hasta cerca del final; dejar que venza el temporizador con la pantalla apagada y pulsar
+reproducir; repetir en modo AAC.
+
 También quedan por probar los gestos de deslizar y la actualización de la app instalada.
 
 ## Cómo probar en tu iPhone

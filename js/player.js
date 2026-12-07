@@ -59,6 +59,9 @@
   var prepared = false;
   var handedOff = false;
   var resumeAttempts = 0;
+  var resumedFrom = 0;
+  var resumeWatchdog = null;
+  var RESUME_TIMEOUT_MS = 10000;
   var retryCount = 0;
   var retryTimer = null;
   var stateListener = null;
@@ -84,7 +87,8 @@
   var activeLyricIndex = -1;
   var sleepTimer = root.SonarisSleepTimer ? root.SonarisSleepTimer.create({
     player: {
-      isPlaying: function () { return loaded && !audio.paused; },
+      // Reconectando el <audio> está en pausa, pero volverá a sonar solo.
+      isPlaying: function () { return loaded && (!audio.paused || wantsPlaying); },
       pause: function () { sleepHold = true; pause(); }
     }
   }) : null;
@@ -122,6 +126,9 @@
     var source = currentSource();
     var known = loaded && isFinite(audio.duration) && audio.duration > 0;
     if (source && source.transcoded && trackDuration()) return trackDuration();
+    // Safari puede calcular mal la duración de un Ogg/Opus (WebKit 293310).
+    if (/^(opus|ogg|oga)$/i.test(currentTrack && currentTrack.suffix) && trackDuration() &&
+        (!known || Math.abs(audio.duration + streamOffset - trackDuration()) > 5)) return trackDuration();
     return known ? audio.duration + streamOffset : trackDuration();
   }
 
@@ -485,15 +492,27 @@
     audio.preload = 'auto';
     audio.src = streamAddress(currentTrack.id, source, streamOffset);
     showSourceLabel();
+    clearResumeWatchdog();
     if (!autoplay) {
       audio.load();
       setPlayButton(false);
       setMessage('');
       return;
     }
+    requestPlay(startAt);
+  }
+
+  function clearResumeWatchdog() {
+    if (resumeWatchdog !== null) root.clearTimeout(resumeWatchdog);
+    resumeWatchdog = null;
+  }
+
+  function requestPlay(startAt) {
+    var token = loadToken;
     if (Media) Media.prepare();
     audio.play().then(function () {
       if (token !== loadToken) return;
+      clearResumeWatchdog();
       var sync = synchronizedPlayback;
       synchronizedPlayback = null;
       if (sync) {
@@ -508,7 +527,13 @@
       setPlayButton(!sync || sync.isPlaying);
       setMessage('');
     }).catch(function (error) {
-      if (token !== loadToken || (error && error.name === 'AbortError')) return;
+      if (token !== loadToken) return;
+      clearResumeWatchdog();
+      // AbortError: una pausa u otra carga interrumpió el arranque. No es un fallo.
+      if (error && error.name === 'AbortError') {
+        if (audio.paused) setPlayButton(false);
+        return;
+      }
       if (error && error.name === 'NotAllowedError') {
         setPlayButton(false);
         setMessage('Toca reproducir para continuar');
@@ -577,6 +602,7 @@
   function retryNow() {
     if (retryTimer !== null) root.clearTimeout(retryTimer);
     retryTimer = null;
+    if (sleepTimer) sleepTimer.check();
     if (currentTrack && wantsPlaying) loadAudio(positionSeconds, true);
   }
 
@@ -691,6 +717,7 @@
     prepared = false;
     handedOff = false;
     resumeAttempts = 0;
+    resumedFrom = 0;
     retryCount = 0;
     streamOffset = 0;
     sourceList = Quality.sources(track, canPlayType);
@@ -1002,14 +1029,22 @@
       loadAudio(positionSeconds, true);
       return;
     }
-    if (Media) Media.prepare();
-    audio.play().then(function () { setPlayButton(true); }).catch(showPlaybackError);
+    // Tras una pausa larga iOS puede soltar la conexión y dejar play() sin
+    // responder: se vuelve a pedir la canción desde el mismo punto.
+    var token = loadToken;
+    clearResumeWatchdog();
+    resumeWatchdog = root.setTimeout(function () {
+      resumeWatchdog = null;
+      if (token === loadToken && wantsPlaying) loadAudio(positionSeconds, true);
+    }, RESUME_TIMEOUT_MS);
+    requestPlay(positionSeconds);
   }
 
   function pause() {
     wantsPlaying = false;
     if (retryTimer !== null) root.clearTimeout(retryTimer);
     retryTimer = null;
+    clearResumeWatchdog();
     audio.pause();
     setPlayButton(false);
   }
@@ -1056,7 +1091,7 @@
     if (!currentTrack || sleepHold) return;
     wantsPlaying = Boolean(shouldPlay);
     if (loaded) {
-      if (shouldPlay && audio.paused) audio.play().catch(showPlaybackError);
+      if (shouldPlay && audio.paused) requestPlay(positionSeconds);
       else if (!shouldPlay && !audio.paused) audio.pause();
     }
     setPlayButton(Boolean(shouldPlay));
@@ -1109,6 +1144,7 @@
     retryTimer = null;
     wantsPlaying = false;
     loaded = false;
+    clearResumeWatchdog();
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -1210,6 +1246,8 @@
     var position = currentPosition();
     var duration = getDuration();
     updateProgress(position, duration);
+    // El límite de reanudaciones es por cortes seguidos, no por canción.
+    if (resumeAttempts && position - resumedFrom > 30) resumeAttempts = 0;
     if (Media) Media.setPosition(position, duration);
     emitState();
     if (audio.paused || !duration) return;
@@ -1229,7 +1267,9 @@
     if (source && source.transcoded && trackDuration() && currentPosition() < trackDuration() - 5 &&
         resumeAttempts < 3) {
       resumeAttempts += 1;
-      loadAudio(positionSeconds, true);
+      resumedFrom = positionSeconds;
+      if (sleepTimer) sleepTimer.check();
+      loadAudio(positionSeconds, wantsPlaying);
       return;
     }
     positionSeconds = currentPosition();

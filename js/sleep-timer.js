@@ -22,6 +22,7 @@
     var endOfTrack = false;
     var timer = null;
     var lastFired = 0;
+    var shownSecond = 0;
 
     function state() {
       return {
@@ -71,7 +72,12 @@
     // true si el temporizador ha vencido y la reproducción debe quedar parada.
     function check() {
       if (!expired()) {
-        if (deadline) { arm(); emit(); }
+        // check() llega varias veces por segundo: solo se avisa si cambia el reloj.
+        if (deadline) {
+          if (timer === null) arm();
+          var second = Math.ceil((deadline - now()) / 1000);
+          if (second !== shownSecond) { shownSecond = second; emit(); }
+        }
         return false;
       }
       if (player && player.isPlaying()) fire();
