@@ -3,9 +3,6 @@
 
   var audio = document.createElement('audio');
   audio.preload = 'none';
-  // Que la tele no pida la canción por su cuenta (se queda en negro): el audio sale del iPhone
-  // como en cualquier app de música. Experimental: falta comprobarlo en un iPhone.
-  if (audio.setAttribute) audio.setAttribute('x-webkit-airplay', 'deny');
   var bar = document.getElementById('player-bar');
   var title = document.getElementById('player-title');
   var artist = document.getElementById('player-artist');
