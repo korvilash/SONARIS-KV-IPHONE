@@ -9,6 +9,7 @@
   var storageKey = null;
   var positions = {};
   var current = null;
+  var frozen = false;
 
   function open(server, username) {
     current = null;
@@ -20,7 +21,7 @@
   }
 
   function save() {
-    if (!storageKey || current === null) return;
+    if (!storageKey || current === null || frozen) return;
     // Se reinserta para que al recortar caigan las pantallas más antiguas.
     delete positions[current];
     var top = Math.round(root.scrollY || 0);
@@ -39,6 +40,14 @@
     current = null;
   }
 
+  // Mientras una ventana fija la página, el scroll marca 0: no se guarda.
+  // Devuelve la función que lo reanuda.
+  function freeze() {
+    save();
+    frozen = true;
+    return function () { frozen = false; };
+  }
+
   // Cuando el contenido nuevo ya está pintado.
   function enter(screen) {
     current = screen;
@@ -53,7 +62,7 @@
     });
   }
 
-  var api = { open: open, leave: leave, enter: enter, save: save };
+  var api = { open: open, leave: leave, enter: enter, save: save, freeze: freeze };
   root.SonarisScrollMemory = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

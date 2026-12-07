@@ -55,6 +55,18 @@ test('hiding the app saves the position even if iOS then closes it', () => {
   assert.equal(visit('section:albums'), 640);
 });
 
+test('a page pinned by a window does not overwrite the position with zero', () => {
+  memory.open('https://music.example.test', 'ana');
+  visit('playlist:9', 500);
+  const thaw = memory.freeze();
+  globalThis.scrollY = 0;
+  memory.save();
+  globalThis.scrollY = 500;
+  thaw();
+  memory.leave();
+  assert.equal(visit('playlist:9'), 500);
+});
+
 test('only the most recent screens are kept', () => {
   memory.open('https://music.example.test', 'eva');
   for (let i = 0; i <= 101; i += 1) visit('album:' + i, 50);

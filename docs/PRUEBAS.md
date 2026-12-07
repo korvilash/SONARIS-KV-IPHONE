@@ -38,6 +38,12 @@ Por probar en el iPhone: abrir el reproductor y cerrarlo deslizando; volver a un
 «Álbumes», también tras cerrar la app; cambiar de calidad a mitad de canción; un Opus en modo AAC; y
 varias canciones con la pantalla apagada, en FLAC y en AAC, con y sin «repetir».
 
+## Añadir canciones y ordenar
+En WebKit con Navidrome simulado; el arrastre, solo con ratón. Por probar en el iPhone y con Navidrome
+real, primero en una playlist de prueba: arrastrar con el dedo y avanzar en los bordes; guardar el orden y
+comprobar que se conservan nombre, descripción y visibilidad; escribir con el teclado abierto en «Añadir
+canciones» y al crear o editar; y una lista con archivos desaparecidos.
+
 También quedan por probar los gestos de deslizar y la actualización de la app instalada.
 
 ## Cómo probar en tu iPhone

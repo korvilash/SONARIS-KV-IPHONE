@@ -15,7 +15,7 @@ a `SONARIS_LISTEN_CORS_ORIGINS`.
 
 | Reutilizado casi igual | Adaptado | Nuevo para iPhone |
 | --- | --- | --- |
-| `lyrics`, `ritmo`, `social`, `wrapped-insights`, `wrapped-admin`, `playlists-view` | `subsonic-api` (sesión por token), `login-storage`, `player`, `app`, `listen`, `listen-view`, `wrapped-stories`, `wrapped-card` (compartir nativo) | `quality`, `sleep-timer`, `media-session`, `playback-store`, `scroll-memory`, `tab-memory`, `shell`, `settings-view`, `css/app.css`, `sw.js`, manifiesto |
+| `lyrics`, `ritmo`, `social`, `wrapped-insights`, `wrapped-admin`, `playlists-view` | `subsonic-api` (sesión por token), `login-storage`, `player`, `app`, `listen`, `listen-view`, `wrapped-stories`, `wrapped-card` (compartir nativo) | `quality`, `sleep-timer`, `media-session`, `playback-store`, `scroll-memory`, `tab-memory`, `playlist-tools`, `shell`, `settings-view`, `css/app.css`, `sw.js`, manifiesto |
 
 ## Interfaz
 
@@ -30,6 +30,9 @@ Cada lista, álbum, artista, búsqueda, género o sección recuerda por dónde i
 por servidor y usuario, las 100 pantallas más recientes); tocar la sección en la que ya estás sube arriba.
 Al cambiar de pestaña, cada una conserva lo que tenía abierto (`js/tab-memory.js`, solo mientras la app
 siga abierta); tocarla otra vez vuelve a su lista.
+En una playlist propia (no inteligente), «Añadir canciones» y «Ordenar» (`js/playlist-tools.js`). Ordenar
+reescribe la lista con `createPlaylist` y su identificador, por POST; nunca la envía vacía y no guarda si
+cambió mientras tanto.
 
 ## Reproducción
 

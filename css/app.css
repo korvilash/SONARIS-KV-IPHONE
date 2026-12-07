@@ -401,6 +401,31 @@ body.player-open .playback-message { top: calc(var(--safe-top) + 54px); bottom: 
 .overlay-panel { align-items: flex-start; padding: calc(var(--safe-top) + 12px) 10px 10px; }
 .overlay-card { border-radius: 20px; }
 .overlay-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+/* Ordenar y añadir canciones dentro de una playlist, y ventanas con teclado. */
+.overlay-panel.tool-panel, .overlay-panel.is-held { padding: calc(var(--safe-top) + 8px) 8px calc(var(--safe-bottom) + 8px); }
+.overlay-panel.is-held .overlay-card { max-height: 100%; }
+.overlay-card.tool-card { height: 100%; overflow: hidden; padding: 12px 10px; }
+.tool-card .overlay-heading h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-card .overlay-heading button { padding: .5rem .8rem; }
+.tool-confirm { color: #111; background: var(--accent); font-weight: 800; }
+.tool-search { flex: 0 0 auto; }
+.tool-message { min-height: 1.2em; color: var(--muted); font-size: .85rem; }
+.tool-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.tool-row { display: flex; align-items: center; gap: .6rem; min-height: 60px; padding: 2px 4px; border-radius: 10px; }
+.tool-row.is-present > img, .tool-row.is-present .tool-information { opacity: .45; }
+.tool-row.is-added { background: rgba(var(--tone), .2); box-shadow: inset 4px 0 0 var(--accent); }
+.tool-information { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.tool-information > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-information small { color: var(--muted); }
+.tool-information .tool-tag { align-self: flex-start; margin-top: 2px; padding: 0 .45rem; border-radius: 99px; color: var(--muted); background: var(--surface-raised); font-size: .68rem; font-weight: 800; }
+.is-added .tool-tag { color: #111; background: var(--accent); }
+.tool-add, .tool-handle { flex: 0 0 auto; width: 48px; height: 48px; padding: 0; font-size: 1.5rem; }
+.is-added .tool-add:disabled { color: #111; background: var(--accent); font-weight: 900; opacity: 1; }
+.tool-handle { background: transparent; cursor: grab; touch-action: none; -webkit-touch-callout: none; }
+/* La que se está moviendo: ámbar, un color que no usa nada más en la lista. */
+.tool-row.is-dragging { position: relative; color: #17110b; background: #ffc53d; box-shadow: 0 10px 24px rgba(0, 0, 0, .6); }
+.tool-row.is-dragging small, .tool-row.is-dragging .tool-handle { color: #17110b; }
+.tool-row.is-dragging .tool-tag { color: #ffc53d; background: #17110b; }
 .app-toast { position: fixed; z-index: 13500; top: calc(var(--safe-top) + 8px); right: 16px; left: 16px; max-width: 460px; margin: 0 auto; padding: .7rem 1rem; border-radius: 14px; background: #3a342d; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); font-size: .9rem; text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {

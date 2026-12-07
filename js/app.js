@@ -53,6 +53,7 @@
   var activePlaylist = null;
   var pickerTrack = null;
   var editingPlaylist = null;
+  var releaseEditor = null;
   var pendingDeletePlaylist = null;
   var returnPlaylistId = null;
   var currentRoute = { type: 'section', section: 'home' };
@@ -1099,6 +1100,26 @@
     return button;
   }
 
+  function playlistToolButtons(playlist, tracks) {
+    var options = {
+      api: api, playlist: playlist, tracks: tracks, setCover: setCover,
+      onChanged: function () {
+        if (currentRoute.type === 'playlist' && currentRoute.id === playlist.id) openPlaylist(playlist.id, false);
+      }
+    };
+    function tool(label, run) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'detail-action';
+      button.textContent = label;
+      button.addEventListener('click', function () { run(options); });
+      return button;
+    }
+    var order = tool('Ordenar', SonarisPlaylistTools.reorder);
+    order.disabled = tracks.length < 2;
+    return [tool('Añadir canciones', SonarisPlaylistTools.addSongs), order];
+  }
+
   function showTracks(album, playlist) {
     libraryHeading.hidden = false;
     libraryHeading.classList.remove('is-section');
@@ -1122,6 +1143,8 @@
       playAll.addEventListener('click', function () { queueTracksOrSuggest(tracks, 0, false); });
       var actions = [playAll, shufflePlayButton(tracks)];
       if (isOwnedPlaylist(playlist)) {
+        // Una playlist inteligente la rellena Navidrome: no se toca a mano.
+        if (!playlist.readonly) actions = actions.concat(playlistToolButtons(playlist, tracks));
         var rename = document.createElement('button');
         rename.type = 'button';
         rename.className = 'detail-action';
@@ -1906,8 +1929,17 @@
     document.getElementById('playlist-description').value =
       editingPlaylist ? editingPlaylist.comment || editingPlaylist.description || '' : '';
     document.getElementById('playlist-editor-message').textContent = '';
-    document.getElementById('playlist-editor').hidden = false;
-    document.getElementById('playlist-name').focus();
+    var editor = document.getElementById('playlist-editor');
+    editor.hidden = false;
+    // Sin foco automático: el teclado sale al tocar un campo.
+    if (!releaseEditor) releaseEditor = SonarisPlaylistTools.hold(editor);
+  }
+
+  function closePlaylistEditor() {
+    document.getElementById('playlist-editor').hidden = true;
+    editingPlaylist = null;
+    if (releaseEditor) releaseEditor();
+    releaseEditor = null;
   }
 
   function renamePlaylist(playlist) {
@@ -1935,8 +1967,7 @@
     }
     if (editingPlaylist && name === editingPlaylist.name &&
         description === (editingPlaylist.comment || editingPlaylist.description || '')) {
-      document.getElementById('playlist-editor').hidden = true;
-      editingPlaylist = null;
+      closePlaylistEditor();
       return;
     }
     saveButton.disabled = true;
@@ -1945,8 +1976,7 @@
       api.createPlaylist(name, [], description);
     request.then(function () {
       var editedId = editingPlaylist && editingPlaylist.id;
-      document.getElementById('playlist-editor').hidden = true;
-      editingPlaylist = null;
+      closePlaylistEditor();
       setMessage('Playlist guardada en Navidrome');
       if (editedId && activePlaylist && activePlaylist.id === editedId) openPlaylist(editedId);
       else loadSection('playlists');
@@ -3555,10 +3585,7 @@
   });
 
   createPlaylistButton.addEventListener('click', function () { openPlaylistEditor(); });
-  document.getElementById('playlist-editor-cancel').addEventListener('click', function () {
-    document.getElementById('playlist-editor').hidden = true;
-    editingPlaylist = null;
-  });
+  document.getElementById('playlist-editor-cancel').addEventListener('click', closePlaylistEditor);
   document.getElementById('playlist-editor-save').addEventListener('click', savePlaylist);
   document.getElementById('playlist-delete-cancel').addEventListener('click', function () {
     document.getElementById('playlist-delete-confirm').hidden = true;
@@ -3575,7 +3602,9 @@
     if (!pickerTrack || !playlistId) return;
     var confirm = document.getElementById('playlist-picker-confirm');
     confirm.disabled = true;
-    api.updatePlaylist(playlistId, { songIdsToAdd: [pickerTrack.id] }).then(function () {
+    var songId = pickerTrack.id;
+    api.updatePlaylist(playlistId, { songIdsToAdd: [songId] }).then(function () {
+      SonarisPlaylistTools.remember(playlistId, songId);
       pickerMessage.textContent = 'Canción añadida a la playlist';
     }).catch(function (error) {
       pickerMessage.textContent = error.message;
@@ -3714,7 +3743,7 @@
         if (!overlay.hidden) {
           overlay.hidden = true;
           if (overlays[index] === 'playlist-picker') pickerTrack = null;
-          if (overlays[index] === 'playlist-editor') editingPlaylist = null;
+          if (overlays[index] === 'playlist-editor') closePlaylistEditor();
           if (overlays[index] === 'playlist-delete-confirm') pendingDeletePlaylist = null;
           if (lastNonOverlayFocus && document.documentElement.contains(lastNonOverlayFocus) &&
               lastNonOverlayFocus.getClientRects().length) {
