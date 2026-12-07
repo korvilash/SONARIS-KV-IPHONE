@@ -804,3 +804,82 @@ test('an Opus file never falls back to a FLAC transcode', () => {
   fixture.media.fail(3);
   assert.deepEqual(requestedParams(fixture), [{ format: 'raw' }, { format: 'aac', maxBitRate: 256 }]);
 });
+
+test('a restored song uses the quality in force when it is finally played', () => {
+  const fixture = createPlayer();
+  fixture.player.restore({ queue: [flac], index: 0, position: 0 }, fixture.api);
+  fixture.context.SonarisQuality.update({ mode: 'aac' });
+  fixture.player.toggle();
+  assert.deepEqual(requestedParams(fixture), [{ format: 'aac', maxBitRate: 256 }]);
+});
+
+test('a quality change is pending until the player applies it', () => {
+  const fixture = createPlayer();
+  fixture.playTrack(flac);
+  fixture.context.SonarisQuality.update({ mode: 'aac' });
+  assert.equal(fixture.player.qualityPending(), true);
+  fixture.player.applyQuality();
+  assert.equal(fixture.player.qualityPending(), false);
+});
+
+function screenOff(quality) {
+  const fixture = createPlayer();
+  fixture.context.navigator = { standalone: true };
+  fixture.context.document.hidden = true;
+  if (quality) fixture.context.SonarisQuality.update({ mode: quality });
+  fixture.player.playQueue([flac, { ...flac, id: 'flac-2' }], fixture.api, 0);
+  return fixture;
+}
+const playingId = (fixture) => fixture.player.getCurrentTrack().id;
+
+test('with the screen off a transcoded song is handed over 1.5 s early', () => {
+  const fixture = screenOff('aac');
+  fixture.media.at(298.4);
+  assert.equal(playingId(fixture), 'flac-1');
+  fixture.media.at(298.6);
+  assert.equal(playingId(fixture), 'flac-2');
+});
+
+test('with the screen off the original file is handed over 0.6 s early', () => {
+  const fixture = screenOff();
+  fixture.media.at(299.3);
+  assert.equal(playingId(fixture), 'flac-1');
+  fixture.media.at(299.5);
+  assert.equal(playingId(fixture), 'flac-2');
+});
+
+test('the early handover also works with repeat all and repeat one', () => {
+  const all = screenOff();
+  all.player.cycleRepeat();
+  all.media.at(299.5);
+  all.media.at(299.5);
+  assert.equal(playingId(all), 'flac-1');
+
+  const one = screenOff();
+  one.player.cycleRepeat();
+  one.player.cycleRepeat();
+  const before = requestedParams(one).length;
+  one.media.at(299.5);
+  assert.equal(playingId(one), 'flac-1');
+  assert.equal(requestedParams(one).length, before + 1);
+});
+
+test('a Ritmo guest never hands over on its own', () => {
+  const fixture = screenOff();
+  fixture.player.setPlaybackLocked(true);
+  fixture.media.at(299.5);
+  assert.equal(playingId(fixture), 'flac-1');
+  assert.equal(requestedParams(fixture).length, 1);
+});
+
+test('coming back to the app runs a pending reconnection at once', () => {
+  const fixture = createPlayer();
+  fixture.context.document.hidden = true;
+  fixture.playTrack(flac);
+  fixture.media.fail(2);
+  fixture.dispatchDocument('visibilitychange');
+  assert.equal(requestedParams(fixture).length, 1);
+  fixture.context.document.hidden = false;
+  fixture.dispatchDocument('visibilitychange');
+  assert.equal(requestedParams(fixture).length, 2);
+});

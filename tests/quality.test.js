@@ -88,6 +88,15 @@ test('lossy files that are already light are not recompressed', () => {
   assert.deepEqual(params(quality.sources(flac, null, 'aac'))[0], { format: 'aac', maxBitRate: 256 });
 });
 
+test('a light Opus or Ogg file is not inflated to a heavier AAC', () => {
+  const { quality } = load('');
+  ['opus', 'ogg'].forEach((suffix) => {
+    const track = { suffix, bitRate: 136 };
+    assert.deepEqual(params(quality.sources(track, () => 'probably', 'aac'))[0], { format: 'raw' });
+    assert.deepEqual(params(quality.sources(track, () => '', 'aac'))[0], { format: 'aac', maxBitRate: 256 });
+  });
+});
+
 test('formats Safari cannot play are converted without losing quality when possible', () => {
   const { quality } = load('');
   assert.deepEqual(params(quality.sources({ suffix: 'wv' }, null, 'max'))[0], { format: 'flac' });

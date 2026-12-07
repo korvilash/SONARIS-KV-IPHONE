@@ -104,7 +104,8 @@
     fullPlayer.hidden = false;
     fullPlayer.style.transform = '';
     document.body.classList.add('player-open');
-    setPane(fullPlayer.getAttribute('data-pane') || 'art');
+    // Siempre se abre con la letra a la vista.
+    setPane('lyrics');
   }
   function closePlayer() {
     fullPlayer.hidden = true;
@@ -248,7 +249,6 @@
     if (target.classList.contains('sheet') || target.closest('[data-sheet-close]')) closeSheets();
     if (target.closest('[data-timer-open]')) openTimer();
     if (target.closest('#more-sheet .tab')) closeSheets();
-    if (target.closest('.tab')) root.scrollTo(0, 0);
     var row = target.closest('.track-row');
     if (row && !target.closest('button, a, input')) {
       var title = row.querySelector('.track-title-link');
@@ -290,7 +290,8 @@
       } };
     }
     actions('Calidad de audio', [
-      option('max', 'Máxima (original)'),
+      option('max', state.degraded && state.mode === 'max' ?
+        'Máxima (ahora en AAC por cortes: toca para volver)' : 'Máxima (original)'),
       option('aac', 'AAC ' + state.bitrate + ' kbps (ahorro de datos)'),
       option('auto', 'Automática por redes de confianza')
     ]);
@@ -334,13 +335,16 @@
     });
   }
 
-  // La calidad automática cambia entre canciones: aquí solo se avisa.
+  // Aquí solo se avisa. El aviso espera a que el reproductor haya reaccionado:
+  // a mano se cambia al momento; la red detectada sola, en la próxima canción.
   root.SonarisQuality.subscribe(function (state) {
     if (state.effective === lastQuality) return;
     lastQuality = state.effective;
     if (player.getCurrentTrack() && !document.hidden) {
-      toast(state.effective === 'max' ? 'Máxima calidad desde la próxima canción' :
-        'AAC desde la próxima canción');
+      root.setTimeout(function () {
+        toast((state.effective === 'max' ? 'Máxima calidad' : 'AAC') +
+          (player.qualityPending() ? ' desde la próxima canción' : ' activada'));
+      }, 0);
     }
   });
 

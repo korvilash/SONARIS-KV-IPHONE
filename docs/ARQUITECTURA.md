@@ -15,7 +15,7 @@ a `SONARIS_LISTEN_CORS_ORIGINS`.
 
 | Reutilizado casi igual | Adaptado | Nuevo para iPhone |
 | --- | --- | --- |
-| `lyrics`, `ritmo`, `social`, `wrapped-insights`, `wrapped-admin`, `playlists-view` | `subsonic-api` (sesión por token), `login-storage`, `player`, `app`, `listen`, `listen-view`, `wrapped-stories`, `wrapped-card` (compartir nativo) | `quality`, `sleep-timer`, `media-session`, `playback-store`, `shell`, `settings-view`, `css/app.css`, `sw.js`, manifiesto |
+| `lyrics`, `ritmo`, `social`, `wrapped-insights`, `wrapped-admin`, `playlists-view` | `subsonic-api` (sesión por token), `login-storage`, `player`, `app`, `listen`, `listen-view`, `wrapped-stories`, `wrapped-card` (compartir nativo) | `quality`, `sleep-timer`, `media-session`, `playback-store`, `scroll-memory`, `shell`, `settings-view`, `css/app.css`, `sw.js`, manifiesto |
 
 ## Interfaz
 
@@ -23,6 +23,10 @@ Barra inferior (Inicio, Descubrir, Buscar, Biblioteca, Más), mini reproductor, 
 completa con portada, letra y cola, hojas inferiores, áreas seguras y gestos: deslizar el mini
 reproductor para cambiar de canción, hacia abajo para cerrar el reproductor y desde el borde izquierdo
 para volver. En «Más»: Social, Ritmo, Estadísticas, Wrapped y Ajustes.
+
+El reproductor a pantalla completa se abre siempre con la letra; el botón «Letra» muestra la portada.
+Cada lista, álbum, artista, búsqueda, género o sección recuerda por dónde ibas (`js/scroll-memory.js`,
+por servidor y usuario, las 100 pantallas más recientes); tocar la sección en la que ya estás sube arriba.
 
 ## Reproducción
 

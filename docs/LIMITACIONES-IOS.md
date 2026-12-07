@@ -19,14 +19,21 @@ hay Wi-Fi o datos móviles**.
 Depende de iOS y no se puede garantizar. Hay informes de:
 
 - [problemas de audio en apps web instaladas](https://bugs.webkit.org/show_bug.cgi?id=198277);
-- controles de pantalla bloqueada que dejan de responder tras detenerse el audio (WebKit 261858);
+- al terminar una canción en segundo plano, la siguiente no arranca y los controles de la pantalla
+  bloqueada dejan de responder ([WebKit 261858](https://bugs.webkit.org/show_bug.cgi?id=261858));
+- tras unos 30 s en pausa, el botón de reproducir de la pantalla bloqueada deja de funcionar
+  ([foro de Apple](https://developer.apple.com/forums/thread/762582));
 - una regresión en iOS 26 donde `play()` no produce sonido en una PWA (WebKit 295518);
 - botones anterior/siguiente que vuelven a ±10 s
   ([ejemplo](https://github.com/jeffvli/feishin/issues/2769)); la app vuelve a registrar los controles.
 
 Medidas: un solo `<audio>`, cambio de canción dentro del evento `ended`, y en la app instalada y oculta
-un relevo 0,35 s antes del final (**recorta ese final**). Tras una llamada u otra interrupción puede
-hacer falta tocar reproducir. Si iOS cierra la app, la cola vuelve en pausa.
+un relevo antes del final (**recorta ese final**: hasta 0,6 s en el original y alrededor de 1,5 s en AAC
+u otra transcodificación). Funciona con «repetir» y no actúa en un invitado de Ritmo. Al volver a la app
+se ejecuta enseguida cualquier reintento de conexión pendiente. No se usa audio en silencio para mantener
+viva la app. **La música puede pararse igualmente**: si iOS congela la página, el relevo no llega a
+ejecutarse. Tras una llamada u otra interrupción puede hacer falta tocar reproducir. Si iOS cierra la
+app, la cola vuelve en pausa.
 
 ## Temporizador de apagado
 Mientras suena música, los eventos del audio permiten comprobar la hora límite. Si iOS suspende la
