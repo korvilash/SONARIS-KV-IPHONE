@@ -24,7 +24,8 @@ completa con portada, letra y cola, hojas inferiores, áreas seguras y gestos: d
 reproductor para cambiar de canción, hacia abajo para cerrar el reproductor y desde el borde izquierdo
 para volver. En «Más»: Social, Ritmo, Estadísticas, Wrapped y Ajustes.
 
-El reproductor a pantalla completa se abre siempre con la letra; el botón «Letra» muestra la portada.
+El reproductor a pantalla completa se abre siempre con la portada y tres versos debajo. Tocar los versos
+abre la letra completa; el botón «Letra» quita los versos y agranda la portada.
 Cada lista, álbum, artista, búsqueda, género o sección recuerda por dónde ibas (`js/scroll-memory.js`,
 por servidor y usuario, las 100 pantallas más recientes); tocar la sección en la que ya estás sube arriba.
 Al cambiar de pestaña, cada una conserva lo que tenía abierto (`js/tab-memory.js`, solo mientras la app

@@ -339,15 +339,21 @@ body.player-open .playback-message { top: calc(var(--safe-top) + 54px); bottom: 
 @keyframes subir { from { transform: translateY(100%); } }
 .full-header { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px; }
 .quality-label { color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
-.full-stage { position: relative; flex: 1; min-height: 0; }
+.full-stage { position: relative; flex: 1; min-height: 0; container-type: size; }
 .full-pane { position: absolute; inset: 0; display: none; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .full-player[data-pane="art"] .full-pane-art { display: grid; place-items: center; overflow: hidden; }
-.full-player[data-pane="lyrics"] .full-pane-lyrics, .full-player[data-pane="queue"] .full-pane-queue { display: block; }
+.full-player[data-pane="full"] .full-pane-lyrics, .full-player[data-pane="queue"] .full-pane-queue { display: block; }
 .full-player-cover { width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 1; border-radius: 14px; object-fit: cover; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
 .full-pane-art .full-player-cover { width: min(100%, 52dvh); }
 .lyrics-content { height: 100%; overflow-y: auto; padding: 20% 0 45%; font-size: 1.35rem; font-weight: 750; line-height: 1.35; white-space: pre-line; }
 .lyrics-line { display: block; padding: .35rem 0; opacity: .4; transition: opacity .25s; }
 .lyrics-line.is-current { color: var(--accent-strong); opacity: 1; }
+/* Vista al abrir: portada algo más pequeña y, debajo, tres versos. */
+.full-player[data-pane="lyrics"] .full-pane-art { display: grid; bottom: 6.6rem; place-items: center; overflow: hidden; }
+.full-player[data-pane="lyrics"] .full-pane-art .full-player-cover { width: min(80cqw, calc(100cqh - 7.4rem)); }
+.full-player[data-pane="lyrics"] .full-pane-lyrics { display: block; top: auto; height: 6.6rem; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.full-player[data-pane="lyrics"] .lyrics-content { overflow: hidden; padding: 2.4rem 0; font-size: 1.1rem; text-align: center; }
+.full-player[data-pane="lyrics"] .lyrics-line { padding: .18rem 0; }
 .queue-row { display: flex; align-items: center; gap: .5rem; min-height: 58px; }
 .queue-track-cover { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
 .queue-track-info { display: flex; flex: 1; min-width: 0; flex-direction: column; }

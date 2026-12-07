@@ -259,10 +259,18 @@
     activeLyricIndex = index;
     notifyLyrics();
     if (index < 0 || !lyricNodes[index]) return;
-    var active = lyricNodes[index];
-    active.className = 'lyrics-line is-current';
-    lyricsContent.scrollTop = Math.max(0, active.offsetTop - lyricsContent.offsetTop -
-      lyricsContent.clientHeight / 3);
+    lyricNodes[index].className = 'lyrics-line is-current';
+    scrollToLyric();
+  }
+
+  // Bajo la portada el verso actual va en el centro; en la letra completa, más arriba.
+  function scrollToLyric() {
+    var active = lyricNodes[activeLyricIndex];
+    if (!active) return;
+    var panel = document.getElementById('full-player');
+    var above = panel.getAttribute('data-pane') === 'lyrics' ?
+      (lyricsContent.clientHeight - (active.offsetHeight || 0)) / 2 : lyricsContent.clientHeight / 3;
+    lyricsContent.scrollTop = Math.max(0, active.offsetTop - lyricsContent.offsetTop - above);
   }
 
   function loadLyrics(track, generation) {
@@ -1401,6 +1409,7 @@
     sleepTimer: sleepTimer,
     applyQuality: applyQuality,
     qualityPending: qualityPending,
+    scrollToLyric: scrollToLyric,
     restore: restore,
     jumpTo: jumpTo,
     unlock: unlock,

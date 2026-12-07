@@ -92,19 +92,17 @@
     fullPlayer.setAttribute('data-pane', pane);
     byId('queue-panel').hidden = false;
     Array.prototype.forEach.call(document.querySelectorAll('[data-pane-button]'), function (button) {
-      button.setAttribute('aria-pressed', String(button.getAttribute('data-pane-button') === pane));
+      var name = button.getAttribute('data-pane-button');
+      button.setAttribute('aria-pressed', String(name === pane || (name === 'lyrics' && pane === 'full')));
     });
-    if (pane === 'lyrics') {
-      var current = fullPlayer.querySelector('.lyrics-line.is-current');
-      if (current) current.scrollIntoView({ block: 'center' });
-    }
+    player.scrollToLyric();
   }
   function openPlayer() {
     if (!player.getCurrentTrack()) return;
     fullPlayer.hidden = false;
     fullPlayer.style.transform = '';
     document.body.classList.add('player-open');
-    // Siempre se abre con la letra a la vista.
+    // Siempre se abre con la portada y los versos.
     setPane('lyrics');
   }
   function closePlayer() {
@@ -227,8 +225,9 @@
     if (!target.closest || target.closest('input, select, textarea, .sheet, .overlay-panel, .stories')) return;
     var horizontal = Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6;
     if (!fullPlayer.hidden) {
-      // Deslizar hacia abajo cierra, salvo dentro de la letra o la cola.
-      if (dy > 90 && dy > Math.abs(dx) * 1.5 && !target.closest('.full-pane-lyrics, .full-pane-queue')) closePlayer();
+      // Deslizar hacia abajo cierra, salvo donde hay texto que desplazar: la cola o la letra completa.
+      var scrollable = fullPlayer.getAttribute('data-pane') === 'full' ? '.full-pane-lyrics' : '.full-pane-queue';
+      if (dy > 90 && dy > Math.abs(dx) * 1.5 && !target.closest(scrollable)) closePlayer();
       return;
     }
     if (horizontal && target.closest('#player-bar')) {
@@ -278,9 +277,17 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-pane-button]'), function (button) {
     button.addEventListener('click', function () {
       var pane = button.getAttribute('data-pane-button');
-      setPane(fullPlayer.getAttribute('data-pane') === pane ? 'art' : pane);
+      var current = fullPlayer.getAttribute('data-pane');
+      // «Letra» quita o pone los versos; al cerrar la cola se vuelve a la vista inicial.
+      setPane(current !== pane ? pane : pane === 'lyrics' ? 'art' : 'lyrics');
     });
   });
+  // Tocar los versos abre la letra completa (sin saltar todavía a ese punto).
+  fullPlayer.querySelector('.full-pane-lyrics').addEventListener('click', function (event) {
+    if (fullPlayer.getAttribute('data-pane') !== 'lyrics') return;
+    event.stopPropagation();
+    setPane('full');
+  }, true);
   byId('quality-open').addEventListener('click', function () {
     var state = root.SonarisQuality.getState();
     function option(mode, label) {
