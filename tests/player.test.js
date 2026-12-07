@@ -802,8 +802,18 @@ test('a wrong Opus duration from Safari is replaced by the one from Navidrome', 
   assert.equal(fixture.player.getPlaybackState().durationSeconds, 5400);
 });
 
+test('by default an Opus is asked for as AAC and seeks with timeOffset', () => {
+  const fixture = createPlayer();
+  fixture.audio.canPlayType = () => 'probably';
+  fixture.playTrack({ id: 'o', title: 'O', duration: 5400, suffix: 'opus' });
+  fixture.player.seekToPosition(120);
+  assert.deepEqual(requestedParams(fixture),
+    [{ format: 'aac', maxBitRate: 256 }, { format: 'aac', maxBitRate: 256, timeOffset: 120 }]);
+});
+
 test('an Opus file never falls back to a FLAC transcode', () => {
   const fixture = createPlayer();
+  fixture.context.SonarisQuality.update({ opusAac: false });
   fixture.audio.canPlayType = () => 'probably';
   fixture.playTrack({ id: 'o', title: 'O', duration: 5400, suffix: 'opus' });
   fixture.media.fail(3);
