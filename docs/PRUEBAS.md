@@ -32,6 +32,7 @@ reproducir; repetir en modo AAC.
 En WebKit emulando iPhone 15, con Navidrome simulado: posición en álbumes, playlist y búsqueda (en álbumes
 también tras recargar), subir arriba al tocar la sección, letra al abrir y aviso al pasar a AAC. El relevo
 y los reintentos, solo con pruebas automáticas.
+En la misma emulación: cada pestaña conserva la playlist o el álbum abiertos.
 Por probar en el iPhone: abrir el reproductor y cerrarlo deslizando; volver a una lista larga y a
 «Álbumes», también tras cerrar la app; cambiar de calidad a mitad de canción; un Opus en modo AAC; y
 varias canciones con la pantalla apagada, en FLAC y en AAC, con y sin «repetir».
