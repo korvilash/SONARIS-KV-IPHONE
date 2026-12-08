@@ -72,3 +72,18 @@ test('the client code carries no embedded credentials', () => {
     assert.doesNotMatch(read('js/' + file), /(password|token|secret|api[_-]?key)\s*[:=]\s*['"][A-Za-z0-9+/]{12,}['"]/i, file);
   });
 });
+
+test('updating the app only deletes its own old caches, not the iPad ones on the same domain', async () => {
+  const listeners = {};
+  const deleted = [];
+  const names = ['sonaris-kv-shell-v1', 'sonaris-kv-ipad-shell-v19', 'otra-web'];
+  vm.runInNewContext(read('sw.js'), {
+    Promise,
+    caches: { keys: () => Promise.resolve(names), delete: (key) => { deleted.push(key); return Promise.resolve(true); } },
+    self: { clients: { claim: () => Promise.resolve() }, addEventListener: (name, listener) => { listeners[name] = listener; } }
+  });
+  let done;
+  listeners.activate({ waitUntil: (promise) => { done = promise; } });
+  await done;
+  assert.deepEqual(deleted, ['sonaris-kv-shell-v1']);
+});

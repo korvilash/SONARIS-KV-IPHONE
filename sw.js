@@ -3,7 +3,7 @@
 // Solo guarda la interfaz. Primero la red (nunca se queda una versión antigua);
 // la copia sirve para abrir la app sin conexión. El audio, las carátulas y las
 // API de Navidrome y Listen no pasan por aquí.
-const CACHE = 'sonaris-kv-shell-v15';
+const CACHE = 'sonaris-kv-shell-v16';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css?v=5', 'css/wrapped.css?v=1',
   'js/boot.js?v=1', 'js/login-storage.js?v=1', 'js/subsonic-api.js?v=2', 'js/lyrics.js?v=1', 'js/listen.js?v=1',
@@ -24,7 +24,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((key) => key.startsWith('sonaris-kv-') && key !== CACHE)
+    .then((keys) => Promise.all(keys.filter((key) => key.startsWith('sonaris-kv-shell-') && key !== CACHE)
       .map((key) => caches.delete(key))))
     .then(() => self.clients.claim()));
 });
