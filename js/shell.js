@@ -110,6 +110,24 @@
     document.body.classList.remove('player-open');
   }
 
+  // ---- Compartir un fragmento de la letra
+  function shareLyrics() {
+    var state = player.getLyricsState();
+    var track = state.track;
+    var verses = root.SonarisLyricShare.linesFrom(state);
+    if (!track || !verses.lines.length) {
+      toast(state.status === 'loading' ? 'La letra aún se está cargando' : 'Esta canción no tiene letra para compartir');
+      return;
+    }
+    // Un parámetro propio evita reutilizar una copia de la portada pedida sin CORS.
+    var cover = byId('full-player-cover').getAttribute('src') || '';
+    if (/^https?:.*?/.test(cover)) cover += '&card=1';
+    root.SonarisLyricShare.open({
+      lines: verses.lines, active: verses.active, title: track.title, artist: track.artist,
+      coverUrl: cover, logoUrl: 'icons/icon-192.png'
+    });
+  }
+
   // ---- Temporizador
   function paintTimer() {
     if (!timer) return;
@@ -194,6 +212,7 @@
     bottomNav.hidden = true;
     document.body.classList.remove('is-connected');
     closeSheets();
+    root.SonarisLyricShare.close();
     closePlayer();
   }
 
@@ -222,7 +241,7 @@
     var target = touch.target;
     var start = touch;
     touch = null;
-    if (!target.closest || target.closest('input, select, textarea, .sheet, .overlay-panel, .stories')) return;
+    if (!target.closest || target.closest('input, select, textarea, .sheet, .overlay-panel, .stories, .lyric-share')) return;
     var horizontal = Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6;
     if (!fullPlayer.hidden) {
       // Deslizar hacia abajo cierra, salvo donde hay texto que desplazar: la cola o la letra completa.
@@ -272,6 +291,7 @@
     if (track.artistId) list.push({ label: 'Ir al artista', run: function () { byId('full-player-artist').click(); } });
     if (track.albumId) list.push({ label: 'Ir al álbum', run: function () { byId('full-player-album').click(); } });
     list.push({ label: 'Temporizador de apagado', run: openTimer });
+    list.push({ label: 'Compartir fragmento de letra', run: shareLyrics });
     actions(track.title || 'Canción', list);
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-pane-button]'), function (button) {
