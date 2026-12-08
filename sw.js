@@ -3,10 +3,10 @@
 // Solo guarda la interfaz. Primero la red (nunca se queda una versión antigua);
 // la copia sirve para abrir la app sin conexión. El audio, las carátulas y las
 // API de Navidrome y Listen no pasan por aquí.
-const CACHE = 'sonaris-kv-shell-v21';
+const CACHE = 'sonaris-kv-shell-v22';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css?v=7', 'css/wrapped.css?v=1',
-  'js/boot.js?v=1', 'js/login-storage.js?v=1', 'js/subsonic-api.js?v=2', 'js/lyrics.js?v=3', 'js/listen.js?v=1',
+  'js/boot.js?v=1', 'js/login-storage.js?v=1', 'js/subsonic-api.js?v=2', 'js/lyrics.js?v=4', 'js/listen.js?v=1',
   'js/quality.js?v=6', 'js/sleep-timer.js?v=2', 'js/media-session.js?v=1', 'js/playback-store.js?v=1',
   'js/scroll-memory.js?v=2', 'js/tab-memory.js?v=1', 'js/search-history.js?v=1', 'js/playlist-tools.js?v=1',
   'js/preload.js?v=1', 'js/player.js?v=12', 'js/ritmo.js?v=1', 'js/social.js?v=1', 'js/wrapped-insights.js?v=1',
