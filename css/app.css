@@ -442,8 +442,11 @@ body.player-open .playback-message { top: calc(var(--safe-top) + 54px); bottom: 
 }
 /* iPhone en horizontal: la portada deja sitio a los controles. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .full-player { overflow-y: auto; }
-  .full-stage { flex: 0 0 55dvh; }
+  .full-player { display: grid; max-width: 860px; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: 2px 20px; overflow-y: auto; }
+  .full-header { grid-column: 1 / -1; }
+  .full-stage { grid-column: 1; grid-row: 2 / -1; }
+  .full-info, .full-progress, .full-controls, .full-footer { grid-column: 2; }
+  .full-info { align-self: end; }
 }
 
 /* Pantalla de carga mientras se entra sola con la sesión recordada. */

@@ -64,7 +64,9 @@ function createPlayer(lyricsService, localStorage, extra) {
     finish() { position = audio.duration; state = 'PAUSED'; events.ended(); },
     playEvent() { if (events.play) events.play(); },
     fail(code) { audio.error = { code }; events.error(); },
-    metadata() { if (events.loadedmetadata) events.loadedmetadata(); }
+    metadata() { if (events.loadedmetadata) events.loadedmetadata(); },
+    // Pausa que no pide la app: llamada, auriculares.
+    interrupt() { state = 'PAUSED'; events.pause(); }
   };
   const document = {
     addEventListener(name, callback) { documentListeners[name] = callback; },
@@ -762,7 +764,9 @@ test('a resume that never starts requests the song again from the same second', 
   fixture.play();
   fixture.tick(40);
   fixture.player.pause();
-  fixture.audio.play = () => hanging;
+  // Como en Safari, play() quita la pausa aunque luego no responda.
+  const start = fixture.audio.play;
+  fixture.audio.play = () => { start(); return hanging; };
   fixture.player.resume();
   const before = requestedParams(fixture).length;
   fixture.advanceTimers(10000);
@@ -1218,4 +1222,61 @@ test('a Ritmo guest whose start Safari blocked keeps a play button that joins th
   fixture.player.toggle();
   assert.equal(fixture.media.state(), 'PLAYING');
   assert.ok(fixture.streamRequests.length >= 1);
+});
+
+function guest(mode) {
+  const fixture = createPlayer();
+  if (mode) fixture.context.SonarisQuality.update({ mode });
+  fixture.player.setPlaybackLocked(true);
+  fixture.sync = (position, playing, track) => fixture.player.setSynchronizedPlayback(
+    track || flac, fixture.api, position, playing !== false);
+  return fixture;
+}
+
+test('a Ritmo guest stopped by the timer gets the play button and downloads nothing else', () => {
+  const fixture = guest('aac');
+  fixture.sync(10);
+  fixture.player.sleepTimer.start(1);
+  fixture.advanceClock(61000);
+  fixture.media.at(5);
+  assert.equal(fixture.element('play-toggle').disabled, false);
+  assert.equal(fixture.element('next-track').disabled, true);
+  fixture.sync(100);
+  fixture.sync(150);
+  fixture.sync(3, true, Object.assign({}, flac, { id: 'next-song' }));
+  assert.equal(requestedParams(fixture).length, 1);
+  assert.equal(fixture.media.state(), 'PAUSED');
+  fixture.player.toggle();
+  assert.equal(fixture.media.state(), 'PLAYING');
+  assert.equal(fixture.element('play-toggle').disabled, true);
+});
+
+test('stop at the end of the song also works when the Ritmo host changes first', () => {
+  const fixture = guest();
+  fixture.sync(298);
+  fixture.player.sleepTimer.startEndOfTrack();
+  fixture.sync(0, true, Object.assign({}, flac, { id: 'next-song' }));
+  assert.equal(fixture.media.state(), 'PAUSED');
+  assert.equal(requestedParams(fixture).length, 1);
+});
+
+test('a Ritmo guest unplugging headphones does not start again by itself', () => {
+  const fixture = guest();
+  fixture.sync(10);
+  fixture.media.interrupt();
+  fixture.sync(13);
+  assert.equal(fixture.media.state(), 'PAUSED');
+  assert.equal(fixture.element('play-toggle').disabled, false);
+});
+
+test('next on the last track stops the audio and removing a paused track keeps it paused', () => {
+  const fixture = createPlayer();
+  fixture.player.playQueue([{ id: 'a', duration: 200 }, { id: 'b', duration: 200 }], fixture.api, 0);
+  fixture.player.pause();
+  fixture.player.removeFromQueue(0);
+  assert.equal(fixture.player.getCurrentTrack().id, 'b');
+  assert.equal(fixture.player.getPlaybackState().isPlaying, false);
+  fixture.player.resume();
+  fixture.player.next();
+  assert.equal(fixture.player.getPlaybackState().isPlaying, false);
 });
