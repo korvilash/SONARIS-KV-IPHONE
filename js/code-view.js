@@ -64,10 +64,23 @@
       if (!page.current()) return;
       return code.link(api, kind, data).then(function (value) {
         if (!page.current()) return;
-        return code.ticket(api, kind, data, value, host.mode === 'mobile').then(function (canvas) {
+        var ticket = code.ticket(api, kind, data, value, host.mode === 'mobile');
+        return Promise.all([ticket, code.waves.issue(value, kind)]).then(function (result) {
+          var canvas = result[0], id = result[1];
           if (!page.current()) return;
-          page.status.textContent = '';
+          page.status.textContent = id ? '' : 'QR disponible. Para usar ondas, conecta o actualiza Sonaris Listen.';
           page.body.appendChild(canvas);
+          if (id) {
+            var showing = true;
+            page.layer.classList.add('has-waves');
+            canvas.setWave(id);
+            var toggle = button(page.body, 'Mostrar QR', function () {
+              showing = !showing;
+              canvas.setWave(showing ? id : null);
+              toggle.textContent = showing ? 'Mostrar QR' : 'Mostrar ondas';
+            });
+            toggle.className = 'wave-toggle';
+          }
           code.actions(page, value, canvas);
         });
       });

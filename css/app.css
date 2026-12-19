@@ -568,3 +568,6 @@ img.lyric-share-image:not([src]), canvas.lyric-share-image:not([width]) { visibi
 .code-actions button:first-child { background: #ff753c; }
 .code-mobile #code-close { color: white; background: #433832; }
 .search-form input { min-width: 0; }
+
+.code-layer .wave-toggle { margin-top: .65rem; background: #352a23; color: #fff1d9; min-height: 44px; }
+.code-mobile.has-waves .code-box:not(.code-landscape) canvas { max-width: max(256px, 38vh); }
