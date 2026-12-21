@@ -3,7 +3,7 @@
 
   var SETTINGS_KEY = 'sonaris-kv.iphone.diagnostics.enabled.v1';
   var DATA_KEY = 'sonaris-kv.iphone.diagnostics.data.v1';
-  var APP_VERSION = 'v1.3.1+diag.1 (shell-v44)';
+  var APP_VERSION = 'diag.2 (shell-v65)';
   var MAX_EVENTS = 1500;
   var MAX_TEXT = 240;
   var FLUSH_MS = 15000;
