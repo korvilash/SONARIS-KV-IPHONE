@@ -823,7 +823,7 @@
     return blob && blob.size > 0 && blob.size >= estimatedBytes(track, source) * 0.4;
   }
 
-  function settleStream() {
+  function settleStream(keepSource) {
     var track = currentTrack;
     var source = currentSource();
     var key = preloadKey(track, source);
@@ -863,8 +863,8 @@
       settled = key;
       // Si la descarga termina tarde, conservarla para un corte sin interrumpir
       // una reproducción que ya avanza con normalidad desde el principio.
-      if (!streamOffset && !audio.paused && !audio.error && !reloading && positionSeconds > 10 &&
-          audio.readyState >= 3) {
+      if (keepSource || (!streamOffset && !audio.paused && !audio.error && !reloading && positionSeconds > 10 &&
+          audio.readyState >= 3)) {
         standby = { key: key, blob: blob };
         diagnostic('settleStream copia en reserva', { positionSeconds: positionSeconds, bytes: blob.size });
         return;
@@ -883,7 +883,7 @@
   }
 
   // startAt en segundos. Solo AirPlay y la reproducción sincronizada conservan timeOffset.
-  function loadAudio(startAt, autoplay) {
+  function loadAudio(startAt, autoplay, earlyHandoff) {
     var source = currentSource();
     clearSeekCheck();
     if (settling && settling.recovery) stopSettling();
@@ -917,7 +917,7 @@
     clearResumeWatchdog();
     audio.preload = 'auto';
     var previousSource = diagnosticSource(audio.currentSrc || audio.src);
-    var overlap = mix && mix.prepare(audio, currentTrack, swapAudio, direct);
+    var overlap = mix && mix.prepare(audio, currentTrack, swapAudio, direct, earlyHandoff);
     var nextSource = overlap ? audio.src : local || streamAddress(currentTrack.id, source, streamOffset);
     if (!overlap) audio.src = nextSource;
     else {
@@ -931,7 +931,7 @@
     diagnostic('audio.src cambio', { trackId: currentTrack && currentTrack.id, from: previousSource,
       to: diagnosticSource(nextSource), positionSeconds: startAt, offset: streamOffset, source: source.label,
       autoplay: Boolean(autoplay) });
-    settleStream();
+    settleStream(Boolean(overlap));
     showSourceLabel();
     if (direct && startAt > 0 && !overlap) {
       verifyPosition(startAt);
@@ -1326,8 +1326,8 @@
     return entries.filter(function (entry) { return !removedIds[entry.id]; });
   }
   var queueRevision = 0;
-  function notifyQueue() {
-    if (mix && !audio.ended) mix.cancel();
+  function notifyQueue(earlyHandoff) {
+    if (mix && !earlyHandoff && !audio.ended) mix.cancel();
     queueRevision += 1;
     refreshQueueState();
     if (queueListener) queueListener(pendingQueue.map(function (entry) { return entry.track; }), -1);
@@ -1437,7 +1437,7 @@
     return sync.startedAt;
   }
 
-  function startTrack(track, syncState) {
+  function startTrack(track, syncState, earlyHandoff) {
     // Sin sesión (aún no se ha reproducido nada o ya se desconectó) no hay de dónde pedir el audio.
     if (!track || !currentApi) return;
     prepareTrack(track, syncState);
@@ -1458,7 +1458,7 @@
     // Con el temporizador cumplido se carga la canción, pero no suena sola.
     // En Ritmo se pide el audio ya desde el punto del anfitrión: pedirlo desde 0 y saltar después
     // reconecta el audio (AAC) y deja un hueco sin sonido.
-    loadAudio(syncStartPosition(syncState), !held);
+    loadAudio(syncStartPosition(syncState), !held, earlyHandoff);
     emitState(true);
   }
 
@@ -1530,8 +1530,11 @@
       if (currentQueueEntry) previousQueueEntries.push(currentQueueEntry);
       currentQueueEntry = pendingQueue.shift();
       rememberPlayed(currentQueueEntry);
-      notifyQueue();
-      startTrack(currentQueueEntry.track);
+      // En la PWA oculta el relevo automático precede a ended. Mantener el
+      // segundo elemento hasta comprobar que corresponde a esta entrada.
+      var earlyHandoff = !manual && handedOff;
+      notifyQueue(earlyHandoff);
+      startTrack(currentQueueEntry.track, null, earlyHandoff);
       return;
     }
     if (repeat === 'all') {
