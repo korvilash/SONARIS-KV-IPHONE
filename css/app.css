@@ -868,3 +868,31 @@ button.sc-open.sc-open {
 .sound-options > div label { display: flex; align-items: center; flex-direction: column; font-size: 14px; gap: 6px; }
 .sound-options > div input[type=range] { writing-mode: vertical-lr; direction: rtl; height: 135px; width: 100%; min-width: 0; }
 .request-entry a { color: #9af4c5; text-decoration: underline; }
+
+.music-card img.fan-banner { width: 100%; height: auto; aspect-ratio: 3; object-fit: cover; margin: .75rem 0; }
+.listen-passport:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: 1rem; margin-block: 1rem; }
+.listen-passport > h3,.listen-passport > p { grid-column: 1/-1; }
+.listen-stamp { padding: 1.2rem; background: linear-gradient(130deg,#1d3740,#212034); color: #fff; border: 2px dashed #85dec0; border-radius: 22px; overflow-wrap: anywhere; }
+.listen-stamp strong { color: #98f3cf; font-size: 1.3em; }
+
+.full-pane-art { container-type: size; }
+.record-deck { display: contents; }
+#vinyl-toggle { position: absolute; z-index: 4; left: 3%; top: 3%; padding: .6rem 1rem; border-radius: 2rem; background: #171721e6; border: 1px solid #ffffff55; color: white; }
+.vinyl .record-deck { display: grid; position: relative; place-items: center; width: min(94cqw,94cqh); aspect-ratio: 1; }
+.vinyl .record-deck::before, .vinyl .record-deck .full-player-cover {
+  border-radius: 50%; grid-area: 1/1; animation: record-spin 1.8s linear infinite paused;
+}
+.vinyl .record-deck::before { content: ''; width: 100%; aspect-ratio: 1; box-shadow: inset 0 0 0 3px #35353b,0 8px 26px #0007;
+  background: repeating-radial-gradient(circle,#fff1 0 1px,transparent 1px 3px),conic-gradient(from 25deg,#09090b,#34343d 40deg,#111115 62deg,#050507 160deg,#42424a 220deg,#111115 246deg,#09090b); }
+.full-player .full-pane-art.vinyl .record-deck .full-player-cover { width: 40%; box-shadow: 0 0 0 4px #141416; }
+.vinyl .record-deck::after { content: ''; position: absolute; width: 3%; aspect-ratio: 1; border-radius: 50%; background: silver; box-shadow: 0 0 0 3px #121216; }
+.vinyl.spinning .record-deck::before, .vinyl.spinning .record-deck .full-player-cover { animation-play-state: running; }
+.vinyl .record-arm { position: absolute; right: 3%; top: 7%; width: 2.2%; height: 57%; background: linear-gradient(90deg,#656575,#fafafa,#81818b); transform-origin: 50% 0; transform: rotate(var(--arm,3deg)); transition: transform .6s; box-shadow: 4px 4px 6px #0008; }
+.record-arm::before,.record-arm::after { content: ''; position: absolute; }
+.vinyl .record-arm::before { width: 530%; aspect-ratio: 1; left: -215%; top: -10%; border-radius: 50%; background: radial-gradient(circle,#eee,#707078 42%,#16161a 45%,#666677); }
+.vinyl .record-arm::after { bottom: -6%; left: -90%; width: 280%; height: 20%; background: #393944; border-bottom: 4px solid #efa655; transform: rotate(14deg); }
+@keyframes record-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .vinyl .record-deck::before, .vinyl .record-deck .full-player-cover { animation: none; }
+  .vinyl .record-arm { transition: none; }
+}

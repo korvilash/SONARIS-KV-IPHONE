@@ -403,3 +403,39 @@
     disconnected: disconnected
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// El plato solo refleja el estado del reproductor.
+(function () {
+  'use strict';
+  var toggle = document.getElementById('vinyl-toggle');
+  if (!toggle) return;
+  var pane = toggle.parentNode, player = document.getElementById('full-player');
+  var key = 'sonaris-kv.iphone.vinyl', active = false, timer;
+  function refresh() {
+    clearTimeout(timer);
+    var visible = active && !player.hidden && !document.hidden && pane.offsetWidth;
+    var state = visible && SonarisKVPlayer.getPlaybackState();
+    pane.classList.toggle('spinning', !!(state && state.isPlaying));
+    if (state) {
+      var fraction = state.durationSeconds ? state.positionSeconds / state.durationSeconds : 0;
+      pane.style.setProperty('--arm', (state.isPlaying ? 14 + 23 * Math.min(1, Math.max(0, fraction)) : 3) + 'deg');
+    }
+    if (active && !player.hidden && !document.hidden) timer = setTimeout(refresh, 450);
+  }
+  function display() {
+    pane.classList.toggle('vinyl', active);
+    toggle.setAttribute('aria-pressed', String(active));
+    toggle.textContent = active ? 'Portada' : 'Vinilo';
+    refresh();
+  }
+  toggle.onclick = function (event) {
+    event.stopPropagation();
+    active = !active;
+    try { localStorage.setItem(key, active ? '1' : '0'); } catch (_) {}
+    display();
+  };
+  try { active = localStorage.getItem(key) === '1'; } catch (_) {}
+  document.addEventListener('visibilitychange', refresh);
+  new MutationObserver(refresh).observe(player, { attributes: true, attributeFilter: ['hidden', 'data-pane'] });
+  display();
+})();
